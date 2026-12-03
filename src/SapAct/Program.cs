@@ -8,17 +8,15 @@ builder.Services.AddSingleton(credential);
 
 var environment = builder.Environment.EnvironmentName ?? throw new NoNullAllowedException("DOTNET_ENVIRONMENT environment variable has to be set.");
 
+var kvName = environment == "local" ? "dev" : environment;
+
 // Load configuration sources early so secrets are available for service registration
-builder.Configuration.AddUniOldKeyvault("sapact", "platform", environment == "local" ? "dev" : environment, credential);
+builder.Configuration.AddUniOldKeyvault("sapact", "platform", kvName, credential);
 
 builder.Services.AddSingleton<ISchemaVersionStore, BlobSchemaVersionStore>();
 
-var cosmosKeySecretName = $"uni-devops-{(environment == "local" ? "dev" : environment)}-cosmos-access-key";
-var cosmosMasterKey = builder.Configuration[cosmosKeySecretName] ?? throw new NoNullAllowedException($"{cosmosKeySecretName} configuration has to be set.");
-var cosmosAccountEndpoint = $"https://uni-devops-{environment}-cosmos.documents.azure.com:443/";
-var cosmosConnectionString = $"AccountEndpoint={cosmosAccountEndpoint};AccountKey={cosmosMasterKey}";
 var cosmosDatabase = builder.Configuration["Cosmos:Database"] ?? throw new NoNullAllowedException("Cosmos:Database configuration has to be set.");
-builder.Services.AddCosmosLockService(cosmosConnectionString);
+builder.Services.AddCosmosLockService(builder.Configuration, "devops", kvName);
 builder.Services.AddSingleton<LogAnalyticsService>();
 builder.Services.AddSingleton<ADXService>();
 
