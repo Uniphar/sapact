@@ -15,9 +15,8 @@ builder.Configuration.AddUniOldKeyvault("sapact", "platform", kvName, credential
 
 builder.Services.AddSingleton<ISchemaVersionStore, BlobSchemaVersionStore>();
 
-var cosmosAccountEndpoint = $"https://uni-devops-{kvName}-cosmos.documents.azure.com:443/";
 var cosmosDatabase = builder.Configuration["Cosmos:Database"] ?? throw new NoNullAllowedException("Cosmos:Database configuration has to be set.");
-builder.Services.AddCosmosLockService(builder.Configuration, cosmosAccountEndpoint, $"uni-devops-{kvName}-cosmos-access-key");
+builder.Services.AddCosmosLockService(builder.Configuration, "devops", kvName);
 builder.Services.AddSingleton<LogAnalyticsService>();
 builder.Services.AddSingleton<ADXService>();
 
