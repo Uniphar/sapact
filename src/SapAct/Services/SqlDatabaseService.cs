@@ -34,7 +34,7 @@ public class SqlDatabaseService : ISqlDatabaseService
         foreach (var item in tableNamingCtx)
         {
             var sqlCommand = new SqlCommand(
-                $"INSERT INTO {schemaTableName} (Path, TableIndex) SELECT '{item.Key}', {item.Value} WHERE NOT EXISTS(SELECT Path from {schemaTableName} WHERE Path='{item.Key}')",
+                $"INSERT INTO {schemaTableName} (Path, TableIndex) SELECT '{item.Key}', {item.Value} WHERE NOT EXISTS(SELECT Path from {schemaTableName} WITH (UPDLOCK, HOLDLOCK) WHERE Path='{item.Key}')",
                 sqlConnection, sqlTransaction);
             await sqlCommand.ExecuteNonQueryAsync(cancellationToken);
         }
@@ -276,7 +276,7 @@ public class SqlDatabaseService : ISqlDatabaseService
         insertSB.AppendLine(" SELECT ");
         insertSB.Append(insertColumnValuesSB);
 
-        insertSB.Append($" WHERE NOT EXISTS (SELECT {pkColumnName} FROM {tableName} where {pkColumnName}=@{pkColumnName})");
+        insertSB.Append($" WHERE NOT EXISTS (SELECT {pkColumnName} FROM {tableName} WITH (UPDLOCK, HOLDLOCK) WHERE {pkColumnName}=@{pkColumnName})");
 
         return insertSB.ToString();
     }
