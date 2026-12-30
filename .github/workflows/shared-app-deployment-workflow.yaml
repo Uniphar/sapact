@@ -47,7 +47,6 @@ on:
 jobs:
   deploy_app:
     name: Deploy ${{ inputs.environment }}-${{ inputs.regionShortCode }}
-    environment: ${{ inputs.environment }}
     runs-on: ubuntu-latest
     steps:
       - name: checkout repo
